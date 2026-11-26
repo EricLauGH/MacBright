@@ -1,0 +1,148 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Extra Brightness — Unlock your MacBook Pro's hidden brightness</title>
+<meta name="description" content="Extra Brightness is a free menu-bar app that unlocks the HDR brightness reserve of MacBook Pro Liquid Retina XDR displays. One huge tap, a fine-tune slider from 1.0× to 3.0×, six languages.">
+<style>
+  :root{
+    --bg:#0b0d12; --bg2:#12151d; --card:rgba(255,255,255,.06); --card-border:rgba(255,255,255,.12);
+    --text:#f5f2ec; --muted:#b9bdc9; --amber:#ffb340; --orange:#ff7a1a; --green:#3ddc84; --red:#ff6b5e;
+    --radius:20px;
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  html{scroll-behavior:smooth}
+  body{
+    font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;
+    background:
+      radial-gradient(900px 500px at 80% -10%, rgba(255,122,26,.22), transparent 60%),
+      radial-gradient(700px 420px at 10% 0%, rgba(255,179,64,.14), transparent 55%),
+      linear-gradient(180deg,var(--bg),var(--bg2));
+    color:var(--text); line-height:1.6; min-height:100vh;
+  }
+  .wrap{max-width:1020px;margin:0 auto;padding:0 20px 64px}
+  /* Hero */
+  .hero{text-align:center;padding:72px 0 40px}
+  .hero img.icon{width:168px;height:168px;border-radius:38px;box-shadow:0 24px 60px rgba(0,0,0,.55),0 0 0 1px rgba(255,255,255,.08)}
+  .hero h1{font-size:clamp(2.2rem,6vw,3.6rem);font-weight:800;letter-spacing:-.02em;margin-top:26px;
+    background:linear-gradient(92deg,#fff 20%,var(--amber) 55%,var(--orange));-webkit-background-clip:text;background-clip:text;color:transparent}
+  .hero .pitch{font-size:clamp(1.05rem,2.6vw,1.3rem);color:var(--text);max-width:640px;margin:14px auto 6px}
+  .hero .sub{color:var(--muted);font-size:1rem}
+  .flags{font-size:1.35rem;letter-spacing:.35em;margin-top:18px}
+  .cta-row{display:flex;gap:14px;justify-content:center;flex-wrap:wrap;margin-top:28px}
+  .btn{display:inline-block;padding:13px 26px;border-radius:999px;font-weight:700;text-decoration:none;font-size:1rem;transition:transform .15s ease,box-shadow .15s ease}
+  .btn:hover{transform:translateY(-2px)}
+  .btn-primary{background:linear-gradient(135deg,var(--amber),var(--orange));color:#22160a;box-shadow:0 10px 30px rgba(255,122,26,.35)}
+  .btn-ghost{background:var(--card);color:var(--text);border:1px solid var(--card-border);backdrop-filter:blur(8px)}
+  /* Sections */
+  section{margin-top:56px}
+  h2{font-size:1.65rem;font-weight:800;letter-spacing:-.01em;margin-bottom:8px}
+  h2 .accent{color:var(--amber)}
+  .lead{color:var(--muted);max-width:720px}
+  .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:16px;margin-top:22px}
+  .card{background:var(--card);border:1px solid var(--card-border);border-radius:var(--radius);padding:22px;backdrop-filter:blur(10px)}
+  .card .emoji{font-size:1.7rem}
+  .card h3{font-size:1.08rem;margin:10px 0 6px}
+  .card p{color:var(--muted);font-size:.96rem}
+  .card code{background:rgba(255,255,255,.09);padding:1px 6px;border-radius:6px;font-size:.88em}
+  pre{background:rgba(0,0,0,.45);border:1px solid var(--card-border);border-radius:14px;padding:16px 18px;overflow-x:auto;margin-top:16px}
+  pre code{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:.9rem;color:#ffd9a0}
+  .warn{border-color:rgba(255,107,94,.4)}
+  .donate{text-align:center;padding:36px 24px}
+  .donate .cup{font-size:3rem}
+  .donate p{color:var(--muted);max-width:520px;margin:10px auto 4px}
+  .donate .email{color:var(--amber);font-weight:600}
+  footer{margin-top:64px;padding-top:24px;border-top:1px solid var(--card-border);text-align:center;color:var(--muted);font-size:.92rem}
+  footer .credit{color:var(--text);font-weight:600}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <!-- HERO -->
+  <header class="hero">
+    <img class="icon" src="AppIcon.png" alt="Extra Brightness app icon — a cartoon character dazzled by a blindingly bright laptop">
+    <h1>Extra Brightness</h1>
+    <p class="pitch">Your MacBook Pro's screen is brighter than macOS lets it be. Extra Brightness unlocks the hidden HDR reserve — up to 3.0× — from one huge button in your menu bar.</p>
+    <p class="sub">For MacBook Pro with Liquid Retina XDR display · Free · Open source</p>
+    <div class="flags" title="The app speaks six languages">English · 中文 · 日本語 · Deutsch · Русский · Português</div>
+    <div class="cta-row">
+      <a class="btn btn-primary" href="#download">⬇ Download / Build</a>
+      <a class="btn btn-ghost" href="#donate">☕ Buy me a coffee</a>
+    </div>
+  </header>
+
+  <!-- FEATURES -->
+  <section id="features">
+    <h2>Why you'll <span class="accent">love it</span></h2>
+    <p class="lead">No windows, no Dock icon, no settings maze. It lives in your menu bar, checks your display, and just works — safely.</p>
+    <div class="grid">
+      <div class="card"><div class="emoji">🌤️</div><h3>Menu-bar native</h3><p>Lives quietly in your menu bar as a small sun icon. No Dock icon, no window on launch — click the sun and the panel appears.</p></div>
+      <div class="card"><div class="emoji">🔆</div><h3>Huge one-tap toggle</h3><p>One giant orange button turns extra brightness on or off. Impossible to miss, impossible to misclick.</p></div>
+      <div class="card"><div class="emoji">🎚️</div><h3>Fine-tune drag slider</h3><p>Drag to any level from 1.0× to 3.0× — not fixed steps — with a live readout of the estimated peak brightness in nits.</p></div>
+      <div class="card"><div class="emoji">🔍</div><h3>Display detection</h3><p>A built-in check shows your panel name, chip, SDR ceiling and live EDR headroom, and tells you plainly whether your display supports extra brightness.</p></div>
+      <div class="card"><div class="emoji">🌍</div><h3>Six languages</h3><p>Tap a language chip at the top of the panel to switch instantly: English, 中文， 日本語, Deutsch, Русский, Português. (This page is in English — the app itself speaks all six.)</p></div>
+      <div class="card"><div class="emoji">🛡️</div><h3>Safe by design</h3><p>Quitting, sleeping or unplugging restores normal brightness automatically. A watchdog keeps the level steady, and two copies of the app can never stack up the brightness twice.</p></div>
+    </div>
+  </section>
+
+  <!-- HOW IT WORKS -->
+  <section id="how">
+    <h2>How it <span class="accent">works</span></h2>
+    <p class="lead">A Liquid Retina XDR panel is rated for up to 1,600 nits — but only for HDR content. Normal desktop use is capped far lower (about 500 nits on M1/M2-era machines). Extra Brightness uses only public Apple APIs:</p>
+    <div class="grid">
+      <div class="card"><h3>1 · Trigger EDR mode</h3><p>A tiny, invisible, click-through window renders HDR content through a <code>CAMetalLayer</code>, so macOS allocates the panel's Extended Dynamic Range headroom — the same thing that happens when you play an HDR video.</p></div>
+      <div class="card"><h3>2 · Scale the gamma table</h3><p>The display's colour table is multiplied by your chosen factor (up to a hard cap of 3.0×). In EDR mode, values above 1.0 land in the HDR reserve, so the whole desktop genuinely gets brighter.</p></div>
+      <div class="card"><h3>3 · Restore on exit</h3><p>Turn it off, quit, sleep or unplug, and the original system colour settings are restored in full. Nothing is left behind.</p></div>
+    </div>
+    <p class="lead" style="margin-top:16px">Honest note: values above 1.0 in EDR mode are behaviour verified by independent implementations, not an Apple-guaranteed contract — a future macOS could change it. Nit figures shown are estimates derived from your panel's SDR ceiling.</p>
+  </section>
+
+  <!-- DOWNLOAD -->
+  <section id="download">
+    <h2>Get the <span class="accent">app</span></h2>
+    <p class="lead">Extra Brightness is <strong>free</strong>. Because it is built and signed locally on a Mac (no paid Apple Developer account), the recommended way to get it is to build it from source — it takes one command and about a minute:</p>
+    <pre><code>cd ~/Downloads/ExtraBrightnessApp
+chmod +x build_app.sh make_dmg.sh
+./build_app.sh &amp;&amp; ./make_dmg.sh
+open ~/Downloads/ExtraBrightness-2.4.0.dmg</code></pre>
+    <div class="grid">
+      <div class="card"><h3>📦 The DMG</h3><p><code>make_dmg.sh</code> creates exactly one file — <code>ExtraBrightness-2.4.0.dmg</code> — in your Downloads folder. Open it, drag the app to Applications, launch it, and look for the sun in your menu bar.</p></div>
+      <div class="card"><h3>🔐 Why no direct download?</h3><p>An app downloaded from the internet arrives quarantined, and without a paid Developer ID certificate macOS would call it "damaged". An app built on your own Mac has neither problem — its signature is created locally and verified by the build script.</p></div>
+      <div class="card"><h3>👋 Sharing with friends</h3><p>You can send friends the DMG you built. On their first launch macOS may say "unidentified developer": they right-click the app → <em>Open</em> → <em>Open</em> (or System Settings → Privacy &amp; Security → <em>Open Anyway</em>). One time only.</p></div>
+    </div>
+  </section>
+
+  <!-- WARNINGS -->
+  <section id="warnings">
+    <h2>Good to <span class="accent">know</span></h2>
+    <div class="grid">
+      <div class="card warn"><h3>🎬 HDR clipping</h3><p>While extra brightness is ON, HDR content is clipped at SDR white. Turn it off before watching HDR video or viewing HDR photos.</p></div>
+      <div class="card warn"><h3>🌡️ Heat &amp; battery</h3><p>Higher output means more heat and faster battery drain. macOS may throttle sustained full-screen brightness on its own — that is the panel protecting itself.</p></div>
+      <div class="card warn"><h3>⚪ White crush</h3><p>Push the slider too far and near-white detail saturates. If whites look blown out, back it off a little.</p></div>
+    </div>
+  </section>
+
+  <!-- DONATE -->
+  <section id="donate">
+    <div class="card donate">
+      <div class="cup">☕</div>
+      <h2>Buy me a coffee</h2>
+      <p>Extra Brightness is free, made with care by one developer. If it brightens your day — literally — a coffee keeps development going.</p>
+      <p>Support the project on Ko-fi — one-off tips, no account needed:</p>
+      <div class="cta-row">
+        <a class="btn btn-primary" href="https://ko-fi.com/laueric" target="_blank" rel="noopener">☕ Support on Ko-fi</a>
+      </div>
+      <p style="margin-top:14px;font-size:.9rem">You can also tap the coffee button inside the app itself.</p>
+    </div>
+  </section>
+
+  <footer>
+    <p class="credit">Developed by Eric Lau · gogoericlou@gmail.com</p>
+    <p>Independent project, not affiliated with BetterDisplay or Apple.</p>
+  </footer>
+
+</div>
+</body>
+</html>
