@@ -12,8 +12,8 @@ import SwiftUI
 enum EBConstants {
     static let bundleID = "local.extrabrightness.app"
 
-    static let appVersion = "2.4.0"
-    static let appBuild = "6"
+    static let appVersion = "2.6.0"
+    static let appBuild = "8"
 
     /// Distributed notifications used by the `--on` / `--off` CLI flags
     /// to talk to an already-running instance.

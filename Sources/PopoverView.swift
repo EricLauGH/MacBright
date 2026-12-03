@@ -13,9 +13,16 @@
 //   * The hero control is a real animated switch at owner-demanded
 //     huge scale: 104x60 track, 52 pt thumb, spring travel, drag
 //     support, press dip, Reduce Motion crossfade fallback.
-//   * The factor model is CONTINUOUS free drag (owner decision:
-//     free drag wins over the brief's five detents) — the slider is
-//     step 0.01 and readouts show values like 1.53x.
+//   * The factor model (v2.6): DETENTED — 1.0x-2.0x in 0.1x steps
+//     (the v2.6 brief reversed the v2.4 free-drag decision for the
+//     narrower range). The slider steps by 0.1, tick marks show the
+//     eleven detents, only the endpoints are labelled, and readouts
+//     show one decimal (1.3x, never 1.53x). Recommended is 1.3x;
+//     the caution line appears from 1.7x up.
+//   * A Displays row (v2.6) sits between the Recommended section
+//     and the notes card: a miniature arrangement preview (true
+//     relative scale, Main badge) that opens the main-display
+//     switcher window (Displays.swift) in one click.
 //   * Display check shows CURRENT headroom only, labelled as a
 //     technical detail; the potential figure stays internal.
 //   * Support card replaces the old donation row: coffee glyph,
@@ -25,6 +32,7 @@
 //     and semantic colors; amber is the only fixed accent.
 
 import AppKit
+import Combine
 import SwiftUI
 
 // MARK: - Glass card styling (token-driven)
@@ -69,6 +77,12 @@ struct PopoverView: View {
     /// ALSO fire on the same mouse-up and toggle straight back.
     @State private var heroDragHandled = false
 
+    /// Active-display snapshots for the Displays row's miniature
+    /// arrangement preview (v2.6). Refreshed when the popover
+    /// appears and whenever the screen configuration changes, so
+    /// the preview never shows a stale rectangle.
+    @State private var popoverDisplays: [DisplayInfo] = []
+
     var body: some View {
         VStack(alignment: .leading, spacing: Theme.spacingM) {
             headerRow
@@ -81,7 +95,7 @@ struct PopoverView: View {
 
             brightnessCard
 
-            if controller.factor > 2.0 {
+            if controller.factor >= 1.7 - 1e-9 {
                 Label(controller.t("cautionHigh"),
                       systemImage: "exclamationmark.triangle")
                     .font(.caption)
@@ -90,6 +104,8 @@ struct PopoverView: View {
             }
 
             recommendedSection
+
+            displaysRow
 
             noticesCard
 
@@ -123,7 +139,14 @@ struct PopoverView: View {
                              Color.secondary.opacity(0.05)],
                     startPoint: .topLeading, endPoint: .bottomTrailing)
             })
-        .onAppear { controller.refreshDisplayInfo() }
+        .onAppear {
+            controller.refreshDisplayInfo()
+            popoverDisplays = DisplayManager.enumerateActiveDisplays()
+        }
+        .onReceive(NotificationCenter.default.publisher(
+            for: NSApplication.didChangeScreenParametersNotification)) { _ in
+            popoverDisplays = DisplayManager.enumerateActiveDisplays()
+        }
     }
 
     // MARK: Header (Language label + settings gear)
@@ -334,7 +357,7 @@ struct PopoverView: View {
             // technical detail. The potential figure stays internal
             // — it only drives isSupported.
             detailRow(controller.t("currentHeadroom"),
-                      String(format: "%.2f×", controller.currentHeadroom))
+                      String(format: "%.1f×", controller.currentHeadroom))
             if controller.isSupported {
                 Label(controller.t("supportedYes"), systemImage: "checkmark.circle.fill")
                     .font(.caption.weight(.medium))
@@ -362,7 +385,7 @@ struct PopoverView: View {
         }
     }
 
-    // MARK: Brightness card (continuous free-drag slider, 1.0x - 3.0x)
+    // MARK: Brightness card (detented slider, 1.0x - 2.0x, v2.6)
 
     private var brightnessCard: some View {
         VStack(alignment: .leading, spacing: Theme.spacingS) {
@@ -379,25 +402,30 @@ struct PopoverView: View {
                                                controller.factor,
                                                controller.nits(forFactor: controller.factor)))
             }
+            // Step 0.1: the slider itself snaps to the eleven
+            // detents, and the controller snaps again on set, so a
+            // non-detent value can never be stored or displayed.
+            // Keyboard: the slider is focusable, and its NATIVE
+            // arrow-key handling steps by exactly this step value
+            // (0.1) per press — there is deliberately NO global
+            // arrow-key handler, which would double-step. Home/End
+            // are handled by the app delegate's local key monitor
+            // (see AppDelegate.installHomeEndKeyMonitor).
             Slider(value: Binding(
                 get: { controller.factor },
                 set: { controller.setFactor($0) }),
                    in: BrightnessController.minFactor...BrightnessController.hardCap,
-                   step: 0.01)
+                   step: BrightnessController.detentStep)
             .controlSize(.large)
             .tint(Theme.amber)
+            .focusable()
             .disabled(!controller.isSupported)
             .accessibilityLabel(controller.t("brightnessLevel"))
+            detentTicks
             HStack {
                 Text("1.0× \(controller.t("normal"))")
                 Spacer()
-                Text("1.5×")
-                Spacer()
-                Text("2.0×")
-                Spacer()
-                Text("2.5×")
-                Spacer()
-                Text("3.0× \(controller.t("max"))")
+                Text("2.0× \(controller.t("max"))")
             }
             .font(.caption2)
             .foregroundStyle(.secondary)
@@ -409,14 +437,33 @@ struct PopoverView: View {
         .glassCard()
     }
 
+    /// Eleven subtle tick marks, one per detent, spread across the
+    /// slider's travel width. The horizontal padding approximates
+    /// the large control's thumb inset (half the thumb width at
+    /// each end), so the end ticks sit under the thumb's end
+    /// positions rather than under the track's ends.
+    private var detentTicks: some View {
+        HStack(spacing: 0) {
+            ForEach(0..<11, id: \.self) { index in
+                Rectangle()
+                    .fill(Color.secondary.opacity(index == 0 || index == 10 ? 0.55 : 0.35))
+                    .frame(width: 1, height: index == 0 || index == 10 ? 8 : 6)
+                if index < 10 { Spacer() }
+            }
+        }
+        .padding(.horizontal, 13)
+        .frame(height: 8)
+    }
+
     // MARK: Recommended action (full-width amber pill, 44 pt)
 
     private var recommendedNits: Int {
         controller.nits(forFactor: BrightnessController.recommendedFactor)
     }
 
-    /// "At" the recommended level when within 0.01 of 1.5x (owner
-    /// rule for the continuous model).
+    /// "At" the recommended level when within 0.01 of 1.3x (1.3 is
+    /// itself a detent in the v2.6 model, so this is exact in
+    /// practice; the tolerance only absorbs float representation).
     private var atRecommended: Bool {
         abs(controller.factor - BrightnessController.recommendedFactor) <= 0.01 + 1e-9
     }
@@ -471,6 +518,47 @@ struct PopoverView: View {
                                                controller.peakNits))
             }
         }
+    }
+
+    // MARK: Displays row (v2.6 — main-display switcher entry point)
+
+    /// Compact arrangement preview + "Displays · {n} screens ·
+    /// Manage" row. Tapping anywhere opens the Displays window
+    /// (AppDelegate.showDisplays), so the switcher is one click
+    /// from the popover. With a single display the row still shows
+    /// (with the "1 screen" subtitle); the window then explains
+    /// that a second screen is needed and offers no button.
+    private var displaysRow: some View {
+        Button(action: {
+            (NSApp.delegate as? AppDelegate)?.showDisplays()
+        }) {
+            VStack(alignment: .leading, spacing: Theme.spacingS) {
+                HStack(spacing: Theme.spacingS) {
+                    Image(systemName: "display.2")
+                    Text(controller.t("displaysTitle"))
+                        .font(.subheadline.weight(.bold))
+                    Spacer()
+                    Text(popoverDisplays.count == 1
+                         ? controller.t("oneScreen")
+                         : String(format: controller.t("displaysCountFormat"),
+                                  popoverDisplays.count))
+                        .font(.caption)
+                        .foregroundStyle(.secondary)
+                    Text(controller.t("displaysManage"))
+                        .font(.caption.weight(.semibold))
+                        .foregroundStyle(Theme.amberDeep)
+                    Image(systemName: "chevron.right")
+                        .font(.system(size: 10, weight: .semibold))
+                        .foregroundStyle(.secondary)
+                }
+                DisplaysPreview(displays: popoverDisplays, controller: controller)
+            }
+            .glassCard()
+            .contentShape(RoundedRectangle(cornerRadius: Theme.cardRadius,
+                                           style: .continuous))
+        }
+        .buttonStyle(.plain)
+        .accessibilityLabel(controller.t("displaysTitle"))
     }
 
     // MARK: Notices card (HDR / heat / white crush)

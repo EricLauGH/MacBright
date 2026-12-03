@@ -19,8 +19,10 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
     private var statusController: StatusItemController?
     private var settingsWindowController: SettingsWindowController?
     private var aboutWindowController: AboutWindowController?
+    private var displaysWindowController: DisplaysWindowController?
     private var signalSources: [DispatchSourceSignal] = []
     private var distributedObservers: [NSObjectProtocol] = []
+    private var homeEndKeyMonitor: Any?
 
     func applicationDidFinishLaunching(_ notification: Notification) {
         // Single-instance protection.
@@ -37,6 +39,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         installSignalHandlers()
         installDistributedObservers()
         statusController = StatusItemController(controller: controller)
+        installHomeEndKeyMonitor()
 
         // Resume the saved ON state, if that is how the app was
         // left — unless the "Restore last state on launch" setting
@@ -79,6 +82,56 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
             settingsWindowController = SettingsWindowController(controller: controller)
         }
         settingsWindowController?.show(controller: controller)
+    }
+
+    /// Displays window (v2.6) — the main-display switcher, opened
+    /// from the popover's Displays row and from the right-click
+    /// menu's "Displays…" item.
+    @objc func showDisplays() {
+        if displaysWindowController == nil {
+            displaysWindowController = DisplaysWindowController(controller: controller)
+        }
+        displaysWindowController?.show(controller: controller)
+    }
+
+    // MARK: Home / End keys (v2.6)
+
+    /// Home/End jump for the brightness slider: Home (keyCode 115)
+    /// goes to 1.0x, End (keyCode 119) goes to 2.0x.
+    ///
+    /// Scope is deliberately narrow. The local monitor only acts
+    /// while ALL of these hold:
+    ///   - the event is Home or End;
+    ///   - the popover is currently shown AND its window is the key
+    ///     window — so the keys do nothing while the Settings or
+    ///     Displays windows (or any other app window) are key;
+    ///   - the key window's first responder is not a text field /
+    ///     text view (the app has none, but the guard keeps the
+    ///     monitor safe if one is ever added).
+    /// A handled event is consumed (nil is returned); anything else
+    /// passes through untouched.
+    ///
+    /// Arrow keys are NOT handled here on purpose: when the SwiftUI
+    /// slider is focused, its native arrow handling already steps
+    /// by exactly one detent (the slider's step is 0.1). A global
+    /// arrow handler would fire in addition and double-step.
+    private func installHomeEndKeyMonitor() {
+        homeEndKeyMonitor = NSEvent.addLocalMonitorForEvents(matching: .keyDown) { [weak self] event in
+            guard let self else { return event }
+            guard event.keyCode == 115 || event.keyCode == 119 else { return event }
+            guard let statusController = self.statusController,
+                  statusController.isPopoverShown,
+                  let popoverWindow = statusController.popoverWindow,
+                  NSApp.keyWindow === popoverWindow else { return event }
+            if let responder = popoverWindow.firstResponder,
+               responder is NSText || responder is NSTextView {
+                return event
+            }
+            self.controller.setFactor(event.keyCode == 115
+                ? BrightnessController.minFactor
+                : BrightnessController.hardCap)
+            return nil
+        }
     }
 
     // MARK: Signals

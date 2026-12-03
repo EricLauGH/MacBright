@@ -40,6 +40,9 @@ final class SettingsWindowController: NSWindowController {
 
     func show(controller: BrightnessController) {
         window?.title = controller.t("settings")
+        // v2.5: pin the content size explicitly every time the
+        // window is shown, so it can never open collapsed/empty.
+        window?.setContentSize(NSSize(width: 340, height: 300))
         NSApp.activate(ignoringOtherApps: true)
         showWindow(nil)
         window?.makeKeyAndOrderFront(nil)
@@ -89,9 +92,19 @@ struct SettingsView: View {
     /// and by BrightnessController.restoreLastStateEnabled.
     @AppStorage("EB.restoreLastState") private var restoreLastState = true
 
+    // v2.5 FIX — the Settings window opened EMPTY in v2.4. Cause:
+    // the old body was a SwiftUI `Form`, and a Form is a scroll
+    // view; scroll views have no intrinsic height, so inside an
+    // NSHostingController in a hand-built NSWindow the form
+    // collapsed to zero height and the window showed nothing.
+    // The body is now a plain fixed-size VStack of two grouped
+    // boxes (same look as the grouped Form, same controls, same
+    // bindings) with an explicit width AND height, which cannot
+    // collapse. Do not turn this back into a Form/List/ScrollView
+    // without also giving the hosting controller a fixed size.
     var body: some View {
-        Form {
-            Section {
+        VStack(alignment: .leading, spacing: Theme.spacingM) {
+            settingsGroup {
                 Toggle(controller.t("launchAtLogin"), isOn: Binding(
                     get: { launchAtLoginOn },
                     set: { attemptLaunchAtLogin($0) }))
@@ -109,32 +122,60 @@ struct SettingsView: View {
                         .font(.caption)
                     }
                 }
+                Divider()
                 Toggle(controller.t("restoreLastState"), isOn: $restoreLastState)
             }
 
-            Section {
-                LabeledContent(controller.t("version")) {
-                    Text(EBConstants.appVersion)
-                        .foregroundStyle(.secondary)
-                        .monospacedDigit()
-                }
-                LabeledContent(controller.t("build")) {
-                    Text(EBConstants.appBuild)
-                        .foregroundStyle(.secondary)
-                        .monospacedDigit()
-                }
+            settingsGroup {
+                infoRow(controller.t("version"), EBConstants.appVersion)
+                Divider()
+                infoRow(controller.t("build"), EBConstants.appBuild)
+                Divider()
                 Text("\(controller.t("developedBy")) Eric Lau · gogoericlou@gmail.com")
                     .font(.caption)
                     .foregroundStyle(.secondary)
-                Button(action: openSupport) {
-                    Label(controller.t("supportButton"), systemImage: "cup.and.saucer.fill")
-                }
-                .accessibilityLabel(controller.t("supportA11y"))
             }
+
+            Button(action: openSupport) {
+                Label(controller.t("supportButton"), systemImage: "cup.and.saucer.fill")
+                    .font(.callout.weight(.semibold))
+                    .foregroundStyle(Theme.amberDeep)
+            }
+            .buttonStyle(.plain)
+            .accessibilityLabel(controller.t("supportA11y"))
+
+            Spacer(minLength: 0)
         }
-        .formStyle(.grouped)
-        .frame(width: 340)
+        .padding(Theme.spacingL)
+        .frame(width: 340, height: 300, alignment: .topLeading)
         .onAppear { refreshLaunchAtLoginStatus() }
+    }
+
+    /// One rounded "grouped form" box: rows stacked with padding,
+    /// a material fill and a hairline outline.
+    private func settingsGroup<Content: View>(@ViewBuilder content: () -> Content) -> some View {
+        VStack(alignment: .leading, spacing: Theme.spacingS) {
+            content()
+        }
+        .padding(Theme.spacingM)
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .background(
+            RoundedRectangle(cornerRadius: 10, style: .continuous)
+                .fill(.ultraThinMaterial))
+        .overlay(
+            RoundedRectangle(cornerRadius: 10, style: .continuous)
+                .stroke(Theme.hairline, lineWidth: 1))
+    }
+
+    /// "Version ............ 2.5.0" — label left, value right.
+    private func infoRow(_ label: String, _ value: String) -> some View {
+        HStack {
+            Text(label)
+                .foregroundStyle(.secondary)
+            Spacer()
+            Text(value)
+                .monospacedDigit()
+        }
     }
 
     // MARK: Launch at Login (SMAppService)
@@ -216,6 +257,6 @@ struct AboutView: View {
             .accessibilityLabel(controller.t("supportA11y"))
         }
         .padding(Theme.spacingXL)
-        .frame(width: 320)
+        .frame(width: 320, height: 340)
     }
 }

@@ -10,10 +10,10 @@
 //   3. Turning the feature off (or quitting, sleeping, or unplugging
 //      the display) restores the system colour settings in full.
 //
-// Brightness is a continuous factor (1.0x-3.0x) and 3.0x is a hard
-// cap everywhere — no code path can apply the panel's raw potential
-// headroom. A 4-second watchdog re-applies the table while ON and
-// notices power-source changes.
+// Brightness is a stepped factor (1.0x-2.0x in 0.1x detents,
+// v2.6) and 2.0x is a hard cap everywhere — no code path can apply
+// the panel's raw potential headroom. A 4-second watchdog re-applies
+// the table while ON and notices power-source changes.
 //
 // Threading: this controller is created once by the app delegate and is
 // only ever touched from the main thread (UI actions, timers and the
@@ -221,13 +221,20 @@ private final class EDRTriggerView: NSView {
 // MARK: - Controller
 
 final class BrightnessController: ObservableObject {
-    // The brightness model: a continuous factor from 1.0 to a hard
-    // cap of 3.0, adjusted with a free-drag slider (owner decision in
-    // the v2.4 round: free drag wins over the brief's five detents —
-    // values like 1.53x are legitimate and are never snapped).
-    static let hardCap: Double = 3.0
+    // The brightness model (v2.6): a stepped factor from 1.0 to a
+    // hard cap of 2.0, in detents of 0.1 (eleven positions). Every
+    // value that enters the model — slider, Recommended button, CLI,
+    // stored preference — is snapped to the nearest detent and
+    // clamped to [1.0, 2.0] (see snapAndClamp), and the gamma apply
+    // path clamps once more as defense in depth, so no code path can
+    // ever apply a factor above 2.0 or a non-detent value like 1.53x.
+    // (This reverses the v2.4 free-drag decision: the v2.6 brief
+    // explicitly ordered detents with the narrower 1.0-2.0 range.)
+    static let hardCap: Double = 2.0
     static let minFactor: Double = 1.0
-    static let recommendedFactor: Double = 1.5
+    static let recommendedFactor: Double = 1.3
+    /// Distance between detents (v2.6).
+    static let detentStep: Double = 0.1
 
     // User-facing state
     @Published var isEnabled: Bool = false
@@ -255,7 +262,7 @@ final class BrightnessController: ObservableObject {
 
     /// The largest factor that may ever be applied: the hard cap, and
     /// never more than the panel's potential headroom. This is the ONLY
-    /// place a maximum is computed, and it can never exceed 3.0.
+    /// place a maximum is computed, and it can never exceed 2.0.
     var maxFactor: Double { min(BrightnessController.hardCap, max(1.0, potentialHeadroom)) }
 
     /// Estimated peak output in nits for the readout: ceiling x factor
@@ -320,14 +327,20 @@ final class BrightnessController: ObservableObject {
     private func loadPreferences() {
         let defaults = UserDefaults.standard
         if defaults.object(forKey: stepKey) != nil {
-            factor = BrightnessController.clamp(defaults.double(forKey: stepKey))
+            // Migration (v2.6): a value stored by an older build can
+            // be up to 3.0 (the old cap) or a non-detent free-drag
+            // value like 1.53. Snap + clamp brings it into the new
+            // model on first launch — 2.5 and 3.0 both become 2.0 —
+            // and the migrated value is written back below via the
+            // normal save path when the state next changes.
+            factor = BrightnessController.snapAndClamp(defaults.double(forKey: stepKey))
+            defaults.set(factor, forKey: stepKey)
         } else if let legacy = legacyFactorKeys.compactMap({ key -> Double? in
             defaults.object(forKey: key) != nil ? defaults.double(forKey: key) : nil
         }).first {
             // Migration: an old stored value (e.g. 16.0 from v1)
-            // clamps into [1, 3]; the exact value is kept so the
-            // slider can fine-tune from there.
-            factor = BrightnessController.clamp(legacy)
+            // snaps + clamps into the [1.0, 2.0] detent model.
+            factor = BrightnessController.snapAndClamp(legacy)
             for key in legacyFactorKeys { defaults.removeObject(forKey: key) }
             defaults.set(factor, forKey: stepKey)
         } else {
@@ -360,9 +373,21 @@ final class BrightnessController: ObservableObject {
         defaults.set(isEnabled, forKey: enabledKey)
     }
 
-    /// Clamps a value into [1.0, 3.0].
+    /// Clamps a value into [1.0, 2.0].
     static func clamp(_ value: Double) -> Double {
         min(max(value, minFactor), hardCap)
+    }
+
+    /// Snaps a value to the nearest 0.1 detent, then clamps the
+    /// result into [1.0, 2.0] (v2.6). This is the single entry-point
+    /// normaliser for the brightness model: setFactor and
+    /// loadPreferences both route through it, so the stored,
+    /// displayed and applied factor is always an exact detent inside
+    /// the range — 2.5 and 3.0 become 2.0, 1.53 becomes 1.5 (the
+    /// detent, not the old recommended value), 0.94 becomes 1.0.
+    static func snapAndClamp(_ value: Double) -> Double {
+        let snapped = (value / detentStep).rounded() * detentStep
+        return clamp(snapped)
     }
 
     /// "Restore last state on launch" preference (Settings, v2.4),
@@ -452,18 +477,21 @@ final class BrightnessController: ObservableObject {
         CGDisplayRestoreColorSyncSettings()
     }
 
-    // MARK: Factor selection (continuous slider)
+    // MARK: Factor selection (detented slider, v2.6)
 
-    /// Sets the brightness factor (clamped to [1.0, 3.0], never
-    /// snapped) and, while ON, applies it live. Called continuously
-    /// while the slider drags, and by the Recommended button (1.5).
+    /// Sets the brightness factor: snapped to the nearest 0.1 detent
+    /// and clamped to [1.0, 2.0], then, while ON, applied live.
+    /// Called by the slider (which itself steps in 0.1 increments),
+    /// by the Recommended button (1.3), by the Home/End key monitor
+    /// in the app delegate, and by the CLI bridge — every path lands
+    /// on an exact detent inside the range.
     func setFactor(_ newFactor: Double) {
-        factor = BrightnessController.clamp(newFactor)
+        factor = BrightnessController.snapAndClamp(newFactor)
         savePreferences()
         if isEnabled { applyGamma() }
     }
 
-    /// The "Recommended" button: back to 1.5x.
+    /// The "Recommended" button: back to 1.3x.
     func setRecommended() {
         setFactor(BrightnessController.recommendedFactor)
     }
@@ -486,11 +514,14 @@ final class BrightnessController: ObservableObject {
     }
 
     /// Re-applies the captured table multiplied by the current
-    /// factor. The applied factor is min(factor, maxFactor): it can
-    /// never exceed 3.0, and a 1.0 factor applies a neutral table.
+    /// factor. The applied factor is min(clamp(factor), maxFactor):
+    /// the explicit clamp here is defense in depth (v2.6) — even if
+    /// some future code path set `factor` directly, the value that
+    /// scales the gamma table can never exceed 2.0, and a 1.0 factor
+    /// applies a neutral table.
     func applyGamma() {
         guard isEnabled, let table = capturedTable else { return }
-        let applied = min(factor, maxFactor)
+        let applied = min(BrightnessController.clamp(factor), maxFactor)
         let scaled = table.scaled(by: applied)
         _ = CGSetDisplayTransferByTable(displayID, scaled.count,
                                         scaled.red, scaled.green, scaled.blue)
@@ -544,7 +575,7 @@ final class BrightnessController: ObservableObject {
         let rect = NSRect(x: frame.minX, y: frame.maxY - size, width: size, height: size)
 
         let view = EDRTriggerView(frame: NSRect(origin: .zero, size: rect.size))
-        view.brightnessValue = min(factor, maxFactor)
+        view.brightnessValue = min(BrightnessController.clamp(factor), maxFactor)
 
         let window = NSWindow(contentRect: rect,
                               styleMask: .borderless,
@@ -621,6 +652,25 @@ final class BrightnessController: ObservableObject {
                 self?.handleWake()
             })
         }
+    }
+
+    // MARK: Display-configuration changes driven by the app itself (v2.6)
+
+    /// Called by the main-display switcher (Displays.swift) right
+    /// after a successful CGCompleteDisplayConfiguration, so the
+    /// brightness state is re-established deterministically for the
+    /// new arrangement instead of waiting for the debounced system
+    /// notification (which also fires and runs the same pass again —
+    /// harmless). This runs exactly the v2.3 handling pass: display
+    /// facts are refreshed; if the feature is ON and the built-in
+    /// XDR panel is still present with headroom, the baseline table
+    /// is re-captured and the scaled table re-applied; if the panel
+    /// is gone or lost headroom, the feature is turned OFF with the
+    /// gamma restored — it is never left boosted and unmanaged. The
+    /// caller reads `isEnabled` afterwards to decide which notice to
+    /// show.
+    func reapplyAfterDisplayConfigurationChange() {
+        handleScreenParametersChanged()
     }
 
     // MARK: Screen-parameter changes (v2.3)
