@@ -52,9 +52,9 @@ cat > "${APP_DIR}/Contents/Info.plist" <<'PLIST'
     <key>CFBundleIdentifier</key>
     <string>local.extrabrightness.app</string>
     <key>CFBundleVersion</key>
-    <string>6</string>
+    <string>8</string>
     <key>CFBundleShortVersionString</key>
-    <string>2.4.0</string>
+    <string>2.6.0</string>
     <key>CFBundlePackageType</key>
     <string>APPL</string>
     <key>CFBundleExecutable</key>
@@ -169,4 +169,4 @@ echo ""
 echo "Done: ${APP_DIR}"
 echo "Run it with:  open ${APP_DIR}"
 echo "It lives in the menu bar (sun icon) — there is no Dock icon or window."
-echo "Optional:     ./make_dmg.sh   to package it as ExtraBrightness-2.4.0.dmg"
+echo "Optional:     ./make_dmg.sh   to package it as ExtraBrightness-2.6.0.dmg"

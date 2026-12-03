@@ -3,7 +3,7 @@
 #
 # Usage:  ./build_app.sh && ./make_dmg.sh
 # Result: exactly ONE dmg, created in your Downloads folder:
-#         ~/Downloads/ExtraBrightness-2.4.0.dmg
+#         ~/Downloads/ExtraBrightness-2.6.0.dmg
 # (v2.1, kept in v2.2-v2.4: the owner was confused by several dmg files in several
 # folders, so the temp dmg now lives in a scratch dir that is always
 # deleted, any old dmg inside this project folder is removed, and the
@@ -23,7 +23,7 @@ set -euo pipefail
 
 cd "$(dirname "$0")"
 
-VERSION="2.4.0"
+VERSION="2.6.0"
 APP_NAME="ExtraBrightness"
 APP_DIR="${APP_NAME}.app"
 VOLUME_NAME="Extra Brightness"
