@@ -38,4 +38,4 @@ Prefer to build it yourself? The full source code is in this repository (and in 
 Support the project: https://ko-fi.com/laueric
 
 Developed by Eric Lau · gogoericlou@gmail.com
-Independent project — not affiliated with BetterDisplay or Apple. MIT licensed.
+Independent project — developed independently using only public Apple APIs; not affiliated with, endorsed by, authorised by, or derived from any paid or third-party display product. MIT licensed.
