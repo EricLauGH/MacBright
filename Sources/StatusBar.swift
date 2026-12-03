@@ -22,6 +22,16 @@ final class StatusItemController: NSObject {
     /// content (v2.3, bug fix — see below).
     private let popoverWidth: CGFloat = 360
 
+    /// Whether the popover is on screen right now (v2.6: used by
+    /// the app delegate's Home/End key monitor, which must only act
+    /// while the popover is shown).
+    var isPopoverShown: Bool { popover.isShown }
+
+    /// The popover's window, if it currently has one (v2.6: the
+    /// Home/End monitor compares it against NSApp.keyWindow so the
+    /// keys only act while the popover itself is key).
+    var popoverWindow: NSWindow? { popover.contentViewController?.view.window }
+
     init(controller: BrightnessController) {
         self.controller = controller
         self.statusItem = NSStatusBar.system.statusItem(withLength: NSStatusItem.squareLength)
@@ -124,6 +134,14 @@ final class StatusItemController: NSObject {
                                    action: #selector(showAbout), keyEquivalent: "")
         aboutItem.target = self
         menu.addItem(aboutItem)
+        let settingsItem = NSMenuItem(title: "Settings…",
+                                      action: #selector(showSettings), keyEquivalent: "")
+        settingsItem.target = self
+        menu.addItem(settingsItem)
+        let displaysItem = NSMenuItem(title: "Displays…",
+                                      action: #selector(showDisplays), keyEquivalent: "")
+        displaysItem.target = self
+        menu.addItem(displaysItem)
         let donateItem = NSMenuItem(title: "☕ Support on Ko-fi",
                                     action: #selector(openSupport), keyEquivalent: "")
         donateItem.target = self
@@ -143,6 +161,14 @@ final class StatusItemController: NSObject {
 
     @objc private func showAbout() {
         (NSApp.delegate as? AppDelegate)?.showAboutPanel()
+    }
+
+    @objc private func showSettings() {
+        (NSApp.delegate as? AppDelegate)?.showSettings()
+    }
+
+    @objc private func showDisplays() {
+        (NSApp.delegate as? AppDelegate)?.showDisplays()
     }
 
     @objc private func openSupport() {
