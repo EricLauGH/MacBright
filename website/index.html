@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Extra Brightness — Unlock your MacBook Pro's hidden brightness</title>
-<meta name="description" content="Extra Brightness is a free menu-bar app that unlocks the HDR brightness reserve of MacBook Pro Liquid Retina XDR displays. One huge tap, a fine-tune slider from 1.0× to 3.0×, six languages.">
+<meta name="description" content="Extra Brightness is a free menu-bar app that unlocks the HDR brightness reserve of MacBook Pro Liquid Retina XDR displays. One huge tap, a detented slider from 1.0× to 2.0×, a one-click main-display switcher, six languages.">
 <style>
   :root{
     --bg:#0b0d12; --bg2:#12151d; --card:rgba(255,255,255,.06); --card-border:rgba(255,255,255,.12);
@@ -64,7 +64,7 @@
   <header class="hero">
     <img class="icon" src="AppIcon.png" alt="Extra Brightness app icon — a cartoon character dazzled by a blindingly bright laptop">
     <h1>Extra Brightness</h1>
-    <p class="pitch">Your MacBook Pro's screen is brighter than macOS lets it be. Extra Brightness unlocks the hidden HDR reserve — up to 3.0× — from one huge button in your menu bar.</p>
+    <p class="pitch">Your MacBook Pro's screen is brighter than macOS lets it be. Extra Brightness unlocks the hidden HDR reserve — up to 2.0× — from one huge button in your menu bar.</p>
     <p class="sub">For MacBook Pro with Liquid Retina XDR display · Free · Open source</p>
     <div class="flags" title="The app speaks six languages">English · 中文 · 日本語 · Deutsch · Русский · Português</div>
     <div class="cta-row">
@@ -80,7 +80,7 @@
     <div class="grid">
       <div class="card"><div class="emoji">🌤️</div><h3>Menu-bar native</h3><p>Lives quietly in your menu bar as a small sun icon. No Dock icon, no window on launch — click the sun and the panel appears.</p></div>
       <div class="card"><div class="emoji">🔆</div><h3>Huge one-tap toggle</h3><p>One giant orange button turns extra brightness on or off. Impossible to miss, impossible to misclick.</p></div>
-      <div class="card"><div class="emoji">🎚️</div><h3>Fine-tune drag slider</h3><p>Drag to any level from 1.0× to 3.0× — not fixed steps — with a live readout of the estimated peak brightness in nits.</p></div>
+      <div class="card"><div class="emoji">🎚️</div><h3>Detented drag slider</h3><p>Drag in fine 0.1× steps from 1.0× to 2.0× — the slider snaps to each detent — with a live readout of the estimated peak brightness in nits.</p></div>
       <div class="card"><div class="emoji">🔍</div><h3>Display detection</h3><p>A built-in check shows your panel name, chip, SDR ceiling and live EDR headroom, and tells you plainly whether your display supports extra brightness.</p></div>
       <div class="card"><div class="emoji">🌍</div><h3>Six languages</h3><p>Tap a language chip at the top of the panel to switch instantly: English, 中文， 日本語, Deutsch, Русский, Português. (This page is in English — the app itself speaks all six.)</p></div>
       <div class="card"><div class="emoji">🛡️</div><h3>Safe by design</h3><p>Quitting, sleeping or unplugging restores normal brightness automatically. A watchdog keeps the level steady, and two copies of the app can never stack up the brightness twice.</p></div>
@@ -93,7 +93,7 @@
     <p class="lead">A Liquid Retina XDR panel is rated for up to 1,600 nits — but only for HDR content. Normal desktop use is capped far lower (about 500 nits on M1/M2-era machines). Extra Brightness uses only public Apple APIs:</p>
     <div class="grid">
       <div class="card"><h3>1 · Trigger EDR mode</h3><p>A tiny, invisible, click-through window renders HDR content through a <code>CAMetalLayer</code>, so macOS allocates the panel's Extended Dynamic Range headroom — the same thing that happens when you play an HDR video.</p></div>
-      <div class="card"><h3>2 · Scale the gamma table</h3><p>The display's colour table is multiplied by your chosen factor (up to a hard cap of 3.0×). In EDR mode, values above 1.0 land in the HDR reserve, so the whole desktop genuinely gets brighter.</p></div>
+      <div class="card"><h3>2 · Scale the gamma table</h3><p>The display's colour table is multiplied by your chosen factor (up to a hard cap of 2.0×). In EDR mode, values above 1.0 land in the HDR reserve, so the whole desktop genuinely gets brighter.</p></div>
       <div class="card"><h3>3 · Restore on exit</h3><p>Turn it off, quit, sleep or unplug, and the original system colour settings are restored in full. Nothing is left behind.</p></div>
     </div>
     <p class="lead" style="margin-top:16px">Honest note: values above 1.0 in EDR mode are behaviour verified by independent implementations, not an Apple-guaranteed contract — a future macOS could change it. Nit figures shown are estimates derived from your panel's SDR ceiling.</p>
